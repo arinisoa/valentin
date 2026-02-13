@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joyeuse Saint-Valentin</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&amp;family=Montserrat:wght@400;600;700&amp;family=Dancing+Script:wght@700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-montserrat { font-family: 'Montserrat', sans-serif; }
+    .font-dancing { font-family: 'Dancing Script', cursive; }
+
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 45, 85, 0.3)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 30px rgba(255, 45, 85, 0.8)); }
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes heart-float {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(-100vh) rotate(360deg); }
+    }
+
+    @keyframes slide-in {
+      from { transform: scale(0) rotateX(90deg); }
+      to { transform: scale(1) rotateX(0deg); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    @keyframes popOut {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes confetti {
+      to {
+        transform: translateY(100vh) rotateZ(360deg);
+        opacity: 0;
+      }
+    }
+
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .float-up { animation: float-up 0.8s ease-out; }
+    .twinkle { animation: twinkle 3s ease-in-out infinite; }
+    .slide-in { animation: slide-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .btn-romantic {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .btn-romantic::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.3);
+      transition: left 0.5s ease;
+      z-index: -1;
+    }
+
+    .btn-romantic:hover::before {
+      left: 100%;
+    }
+
+    .modal-overlay {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .letter-content {
+      animation: slide-in 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 75%;
+      overflow-y: auto;
+    }
+
+    .star {
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    #confetti-heart {
+      position: fixed;
+      font-size: 2em;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    #no-button {
+      position: fixed !important;
+      pointer-events: auto;
+      z-index: 50;
+      cursor: pointer;
+    }
+
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-weight: bold;
+    }
+
+    .confetti-particle {
+      animation: confetti linear forwards;
+    }
+
+    .success-burst {
+      animation: popOut 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full m-0 p-0 overflow-hidden" style="background: linear-gradient(135deg, #2d0a4e 0%, #5a0a42 50%, #8b0a4e 100%);">
+  <canvas id="stars-canvas" class="absolute inset-0 w-full h-full"></canvas><!-- Page 1: Greeting -->
+  <div id="page1" class="h-full w-full flex flex-col items-center justify-center relative z-10 p-8">
+   <div class="text-center mb-12 float-up">
+    <h1 id="greeting-text" class="font-playfair text-6xl md:text-8xl mb-4 pulse-glow" style="color: #ff2d55; text-shadow: 0 0 30px rgba(255, 45, 85, 0.5);">Joyeuse Saint-Valentin ❤️</h1>
+    <p id="timer" class="font-montserrat text-xl md:text-2xl mt-6" style="color: #ffc0cb;"><!-- Timer updates here --></p>
+   </div><!-- Buttons Container -->
+   <div class="flex flex-col md:flex-row gap-6 flex-wrap justify-center float-up"><button id="secret-btn" class="btn-romantic font-montserrat font-bold text-lg px-8 py-4 rounded-full transition-all hover:scale-110 hover:shadow-2xl" style="background: linear-gradient(135deg, #ff85ad 0%, #ffa3c7 100%); color: white; box-shadow: 0 10px 30px rgba(255, 163, 199, 0.4); border: 2px solid rgba(255, 255, 255, 0.3);"> Message Secret 🔒 </button> <button id="page2-btn" class="btn-romantic font-montserrat font-bold text-lg px-8 py-4 rounded-full transition-all hover:scale-110 hover:shadow-2xl" style="background: linear-gradient(135deg, #ffa3c7 0%, #ffc0de 100%); color: white; box-shadow: 0 10px 30px rgba(255, 195, 222, 0.4); border: 2px solid rgba(255, 255, 255, 0.3);"> Question Spéciale 💕 </button>
+   </div>
+  </div><!-- Page 2: Tu m'aimes? -->
+  <div id="page2" class="hidden h-full w-full flex flex-col items-center justify-center relative z-10 p-8"><!-- Decorative hearts background -->
+   <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
+    <div class="absolute top-10 left-10 text-8xl float-up" style="animation: pulse-glow 2s infinite;">
+     💕
+    </div>
+    <div class="absolute top-20 right-20 text-7xl float-up" style="animation: pulse-glow 2s infinite 0.5s;">
+     💖
+    </div>
+    <div class="absolute bottom-32 left-1/4 text-9xl float-up" style="animation: pulse-glow 2s infinite 1s;">
+     💗
+    </div>
+    <div class="absolute bottom-20 right-1/3 text-8xl float-up" style="animation: pulse-glow 2s infinite 1.5s;">
+     💝
+    </div>
+    <div class="absolute top-1/2 right-10 text-7xl float-up" style="animation: pulse-glow 2s infinite 0.8s;">
+     ❤️
+    </div>
+   </div>
+   <div class="text-center relative z-10 mb-12">
+    <h1 id="question-text" class="font-dancing text-7xl md:text-9xl mb-8 slide-in pulse-glow" style="color: #ff2d55; text-shadow: 0 8px 30px rgba(255, 45, 85, 0.4); letter-spacing: 2px;">Tu m'aimes ?</h1>
+    <div class="flex items-center justify-center gap-4"><span class="text-4xl animate-bounce">💕</span>
+     <div class="h-2 w-32 rounded-full" style="background: linear-gradient(90deg, #ff2d55, #ff6b9d, #ff2d55); box-shadow: 0 0 20px rgba(255, 45, 85, 0.5);"></div><span class="text-4xl animate-bounce" style="animation-delay: 0.2s;">💕</span>
+    </div>
+   </div><!-- Buttons for page 2 -->
+   <div id="buttons-container" class="relative z-20 flex gap-8 flex-wrap justify-center items-center min-h-24"><button id="yes-button" class="btn-romantic font-montserrat font-bold text-3xl px-16 py-8 rounded-full transition-all duration-200 hover:scale-125 hover:shadow-2xl slide-in transform group relative overflow-hidden" style="background: linear-gradient(135deg, #ff2d55 0%, #ff6b9d 50%, #ff1744 100%); color: white; box-shadow: 0 15px 40px rgba(255, 45, 85, 0.6); border: 3px solid rgba(255, 255, 255, 0.3);">
+     <div class="absolute inset-0 opacity-0 group-hover:opacity-30 group-active:opacity-50 bg-white transition-opacity duration-200"></div><span id="yes-text" class="relative z-10 drop-shadow-lg">Oui ❤️</span> </button> <button id="no-button" class="font-montserrat font-bold text-2xl px-8 py-6 rounded-full transition-all duration-150" style="background: linear-gradient(135deg, #ffd54f 0%, #ffb74d 100%); color: #333; box-shadow: 0 10px 30px rgba(255, 180, 0, 0.4); border: 2px solid rgba(255, 255, 255, 0.5);"> <span id="no-text">Non 😅</span> </button>
+   </div><!-- Success message (hidden by default) -->
+   <div id="success-container" class="hidden text-center relative z-10">
+    <p id="success-message" class="font-dancing text-5xl md:text-7xl mb-8 success-burst" style="color: #ff2d55; text-shadow: 0 8px 30px rgba(255, 45, 85, 0.5); animation: popOut 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);">Je savais que tu m'aimais 😘❤️</p>
+    <div class="text-7xl flex justify-center gap-6"><span style="animation: bounce 1s infinite;">💕</span> <span style="animation: bounce 1s infinite 0.15s;">💖</span> <span style="animation: bounce 1s infinite 0.3s;">💗</span> <span style="animation: bounce 1s infinite 0.45s;">💝</span> <span style="animation: bounce 1s infinite 0.6s;">❤️</span>
+    </div>
+   </div><!-- Back button --> <button id="back-btn" class="btn-romantic font-montserrat font-bold text-lg px-6 py-3 rounded-full transition-all hover:scale-110 fixed bottom-8 left-8 z-20" style="background: rgba(255, 45, 85, 0.8); color: white; border: 2px solid white;"> ← Retour </button>
+  </div><!-- Secret Modal - Now shows letter content -->
+  <div id="secret-modal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4">
+   <div class="modal-overlay absolute inset-0 bg-black bg-opacity-50" id="secret-backdrop"></div>
+   <div class="letter-content relative bg-white rounded-3xl p-12 max-w-2xl shadow-2xl" style="border: 3px solid #ff6b9d;"><button id="close-secret" class="absolute top-4 right-4 text-2xl cursor-pointer hover:scale-125 transition-transform z-40">✕</button>
+    <h2 class="font-playfair text-3xl mb-6 text-center" style="color: #ff6b9d;">Mon Secret 🔓</h2>
+    <div id="secret-input-container"><input type="password" id="password-input" placeholder="Ton indice : Ton perso preferer 😏" class="font-montserrat w-full px-4 py-3 border-2 rounded-lg mb-4" style="border-color: #ff6b9d; color: #333;"> <button id="validate-btn" class="btn-romantic font-montserrat font-bold w-full px-6 py-3 rounded-lg transition-all hover:scale-105" style="background: linear-gradient(135deg, #ff6b9d 0%, #ff85ad 100%); color: white; border: none;"> Valider ✓ </button>
+     <div id="error-message" class="hidden mt-4 p-3 rounded-lg text-center font-montserrat" style="background: #ffe0e0; color: #c41e3a;">
+      Mauvais mot de passe 😢
+     </div>
+    </div>
+    <div id="secret-content" class="hidden">
+     <p id="secret-text" class="font-montserrat text-base leading-relaxed" style="color: #333; line-height: 2;">Depuis le 1er août 2024, ma vie a complètement changé. Avant toi, je ne savais pas ce qu'était le véritable amour. Mais chaque jour avec toi ressemble à un rêve magnifique dont je ne veux jamais me réveiller.<br><br>
+      Tu n'es pas juste quelqu'un que j'aime – tu es ma meilleure amie, ma plus grande aventure, mon refuge sûr, ma maison. Quand je regarde dans tes yeux, je vois l'éternité. Quand je tiens ta main, je me sens complet.<br><br>
+      Tu me donnes envie de devenir une meilleure version de moi-même. Ton sourire illumine mes jours les plus sombres. Ton rire est ma mélodie préférée. Ta présence est ma paix.<br><br>
+      J'aime ta façon de voir le monde avec tant de bonté et de tendresse. J'aime ta force, ta vulnérabilité, tes rêves. J'aime chaque imperfection parfaite chez toi.<br><br>
+      Merci de m'avoir choisi. Merci de m'aimer. Merci d'être exactement qui tu es.<br><br>
+      Tu es ma plus grande bénédiction, mon amour véritable, mon éternité.<br><br>
+      Avec tout mon amour ❤️</p>
+     <div class="mt-8 text-right">
+      <p class="font-playfair text-2xl" style="color: #ff6b9d;">Pour toujours 🌹</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      greeting_text: "Joyeuse Saint-Valentin ❤️",
+      letter_content: "Depuis le 1er août 2024, ma vie a complètement changé. Avant toi, je ne savais pas ce qu'était le véritable amour. Mais chaque jour avec toi ressemble à un rêve magnifique dont je ne veux jamais me réveiller.\n\nTu n'es pas juste quelqu'un que j'aime – tu es ma meilleure amie, ma plus grande aventure, mon refuge sûr, ma maison. Quand je regarde dans tes yeux, je vois l'éternité. Quand je tiens ta main, je me sens complet.\n\nTu me donnes envie de devenir une meilleure version de moi-même. Ton sourire illumine mes jours les plus sombres. Ton rire est ma mélodie préférée. Ta présence est ma paix.\n\nJ'aime ta façon de voir le monde avec tant de bonté et de tendresse. J'aime ta force, ta vulnérabilité, tes rêves. J'aime chaque imperfection parfaite chez toi.\n\nMerci de m'avoir choisi. Merci de m'aimer. Merci d'être exactement qui tu es.\n\nTu es ma plus grande bénédiction, mon amour véritable, mon éternité.\n\nAvec tout mon amour ❤️",
+      secret_password: "Dean",
+      meet_date: "2024-08-01",
+      primary_color: "#ff2d55",
+      secondary_color: "#ff6b9d",
+      background_color: "#2d0a4e",
+      font_family: "Montserrat",
+      font_size: 16
+    };
+
+    let noButtonX = window.innerWidth / 2;
+    let noButtonY = window.innerHeight / 2;
+    let escapeCount = 0;
+
+    // Stars animation
+    function initStars() {
+      const canvas = document.getElementById('stars-canvas');
+      const ctx = canvas.getContext('2d');
+      
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      
+      const stars = [];
+      for (let i = 0; i < 150; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 1.5,
+          opacity: Math.random() * 0.5 + 0.5,
+          twinkleSpeed: Math.random() * 0.02 + 0.01
+        });
+      }
+      
+      let twinklePhase = 0;
+      
+      function drawStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'white';
+        
+        twinklePhase += 0.01;
+        
+        stars.forEach(star => {
+          const opacity = Math.sin(twinklePhase * star.twinkleSpeed) * 0.3 + 0.5;
+          ctx.globalAlpha = opacity;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(drawStars);
+      }
+      
+      drawStars();
+    }
+
+    // Timer
+    function updateTimer() {
+      const meetDate = new Date(defaultConfig.meet_date);
+      const now = new Date();
+      const diff = now - meetDate;
+      
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      
+      document.getElementById('timer').textContent = 
+        days + " jours, " + hours + " heures et " + minutes + " minutes avec toi 💖";
+    }
+
+    // Config update
+    async function onConfigChange(config) {
+      const greetingText = document.getElementById('greeting-text');
+      const secretText = document.getElementById('secret-text');
+      const questionText = document.getElementById('question-text');
+      
+      greetingText.textContent = config.greeting_text || defaultConfig.greeting_text;
+      const letterContent = (config.letter_content || defaultConfig.letter_content).replace(/\n/g, '<br>');
+      secretText.innerHTML = letterContent;
+      questionText.textContent = config.question_text || "Tu m'aimes ?";
+      
+      if (config.meet_date && config.meet_date !== defaultConfig.meet_date) {
+        defaultConfig.meet_date = config.meet_date;
+        updateTimer();
+      }
+
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+      
+      greetingText.style.color = primaryColor;
+      greetingText.style.textShadow = `0 0 30px ${primaryColor}88`;
+      questionText.style.color = primaryColor;
+      questionText.style.textShadow = `0 8px 30px ${primaryColor}44`;
+
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      greetingText.style.fontFamily = "'Playfair Display', serif";
+      greetingText.style.fontSize = `${baseSize * 4}px`;
+      secretText.style.fontFamily = `${customFont}, sans-serif`;
+      secretText.style.fontSize = `${baseSize * 0.95}px`;
+      questionText.style.fontSize = `${baseSize * 5.5}px`;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              config.secondary_color = value;
+              window.elementSdk.setConfig({ secondary_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["greeting_text", config.greeting_text || defaultConfig.greeting_text],
+        ["letter_content", config.letter_content || defaultConfig.letter_content],
+        ["secret_password", config.secret_password || defaultConfig.secret_password],
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Page navigation
+    document.getElementById('page2-btn').addEventListener('click', () => {
+      document.getElementById('page1').classList.add('hidden');
+      document.getElementById('page2').classList.remove('hidden');
+      moveNoButton();
+      createHeartParticles();
+    });
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      document.getElementById('page2').classList.add('hidden');
+      document.getElementById('page1').classList.remove('hidden');
+      document.getElementById('buttons-container').classList.remove('hidden');
+      document.getElementById('success-container').classList.add('hidden');
+      escapeCount = 0;
+    });
+
+    // Secret modal
+    document.getElementById('secret-btn').addEventListener('click', () => {
+      document.getElementById('secret-modal').classList.remove('hidden');
+      document.getElementById('password-input').value = '';
+      document.getElementById('error-message').classList.add('hidden');
+      document.getElementById('secret-input-container').classList.remove('hidden');
+      document.getElementById('secret-content').classList.add('hidden');
+    });
+
+    document.getElementById('close-secret').addEventListener('click', () => {
+      document.getElementById('secret-modal').classList.add('hidden');
+    });
+
+    document.getElementById('secret-backdrop').addEventListener('click', () => {
+      document.getElementById('secret-modal').classList.add('hidden');
+    });
+
+    document.getElementById('validate-btn').addEventListener('click', () => {
+      const password = document.getElementById('password-input').value;
+      const correctPassword = window.elementSdk?.config?.secret_password || defaultConfig.secret_password;
+      
+      if (password === correctPassword) {
+        document.getElementById('error-message').classList.add('hidden');
+        document.getElementById('secret-input-container').classList.add('hidden');
+        document.getElementById('secret-content').classList.remove('hidden');
+        createHeartExplosion();
+      } else {
+        document.getElementById('error-message').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('password-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('validate-btn').click();
+      }
+    });
+
+    // Tu m'aimes? Logic
+    function moveNoButton() {
+      const noButton = document.getElementById('no-button');
+      const padding = 80;
+      
+      escapeCount++;
+      
+      createEscapeEffect();
+      
+      let newX = Math.random() * (window.innerWidth - padding * 2) + padding;
+      let newY = Math.random() * (window.innerHeight - padding * 2) + padding;
+      
+      noButtonX = newX;
+      noButtonY = newY;
+      
+      noButton.style.left = newX + 'px';
+      noButton.style.top = newY + 'px';
+      
+      noButton.style.animation = 'none';
+      setTimeout(() => {
+        noButton.style.animation = 'shake 0.4s ease-in-out';
+      }, 10);
+    }
+
+    function createEscapeEffect() {
+      const container = document.getElementById('page2');
+      const emojis = ['😅', '🏃', '💨', '⚡', '🔥'];
+      
+      for (let i = 0; i < 6; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        particle.style.fontSize = Math.random() * 30 + 20 + 'px';
+        particle.style.left = noButtonX + 'px';
+        particle.style.top = noButtonY + 'px';
+        particle.style.animation = `confetti ${Math.random() * 1.5 + 1}s ease-out forwards`;
+        particle.style.zIndex = '45';
+        container.appendChild(particle);
+        
+        setTimeout(() => particle.remove(), 2000);
+      }
+      
+      const app = document.getElementById('page2');
+      app.style.animation = 'none';
+      setTimeout(() => {
+        if (escapeCount <= 15) {
+          app.style.animation = `shake 0.2s ease-in-out`;
+        }
+      }, 10);
+    }
+
+    function showSuccess() {
+      const buttonsContainer = document.getElementById('buttons-container');
+      const successContainer = document.getElementById('success-container');
+      const noButton = document.getElementById('no-button');
+      const yesButton = document.getElementById('yes-button');
+      
+      yesButton.style.animation = 'popOut 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      
+      setTimeout(() => {
+        buttonsContainer.classList.add('hidden');
+        noButton.style.display = 'none';
+        successContainer.classList.remove('hidden');
+        
+        for (let i = 0; i < 60; i++) {
+          const heart = document.createElement('div');
+          heart.textContent = ['💕', '💖', '💗', '💝', '❤️', '🔥', '✨', '⭐'][Math.floor(Math.random() * 8)];
+          heart.style.position = 'fixed';
+          heart.style.fontSize = Math.random() * 40 + 20 + 'px';
+          heart.style.left = Math.random() * 100 + '%';
+          heart.style.top = '-50px';
+          heart.style.pointerEvents = 'none';
+          heart.style.zIndex = '45';
+          heart.style.animation = `confetti ${Math.random() * 3 + 2}s ease-out forwards`;
+          heart.style.transform = `rotate(${Math.random() * 360}deg)`;
+          document.body.appendChild(heart);
+          
+          setTimeout(() => heart.remove(), 5000);
+        }
+        
+        const app = document.getElementById('page2');
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => {
+            app.style.animation = `shake 0.3s ease-in-out`;
+          }, i * 400);
+        }
+      }, 300);
+    }
+
+    function createHeartParticles() {
+      for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('div');
+        heart.id = 'confetti-heart';
+        heart.textContent = ['💕', '💖', '💗', '❤️'][Math.floor(Math.random() * 4)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.top = '50%';
+        heart.style.animation = `heart-float ${Math.random() * 2 + 3}s ease-out forwards`;
+        document.body.appendChild(heart);
+        
+        setTimeout(() => heart.remove(), 5000);
+      }
+    }
+
+    function createHeartExplosion() {
+      for (let i = 0; i < 30; i++) {
+        const heart = document.createElement('div');
+        heart.id = 'confetti-heart';
+        heart.textContent = ['💕', '💖', '💗', '❤️', '✨', '🌹'][Math.floor(Math.random() * 6)];
+        heart.style.left = '50%';
+        heart.style.top = '50%';
+        heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+        heart.style.animation = `heart-float ${Math.random() * 3 + 2}s ease-out forwards`;
+        heart.style.transform = `translateX(-50%) translateY(-50%) rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(heart);
+        
+        setTimeout(() => heart.remove(), 5000);
+      }
+    }
+
+    document.getElementById('yes-button').addEventListener('click', showSuccess);
+    document.getElementById('no-button').addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      const noButton = document.getElementById('no-button');
+      if (!noButton || noButton.style.display === 'none' || document.getElementById('page2').classList.contains('hidden')) return;
+      
+      const rect = noButton.getBoundingClientRect();
+      const buttonCenterX = rect.left + rect.width / 2;
+      const buttonCenterY = rect.top + rect.height / 2;
+      
+      const distance = Math.sqrt(
+        Math.pow(e.clientX - buttonCenterX, 2) + 
+        Math.pow(e.clientY - buttonCenterY, 2)
+      );
+      
+      if (distance < 150) {
+        moveNoButton();
+      }
+    });
+
+    document.addEventListener('touchmove', (e) => {
+      const noButton = document.getElementById('no-button');
+      if (!noButton || noButton.style.display === 'none' || document.getElementById('page2').classList.contains('hidden')) return;
+      
+      const touch = e.touches[0];
+      const rect = noButton.getBoundingClientRect();
+      const buttonCenterX = rect.left + rect.width / 2;
+      const buttonCenterY = rect.top + rect.height / 2;
+      
+      const distance = Math.sqrt(
+        Math.pow(touch.clientX - buttonCenterX, 2) + 
+        Math.pow(touch.clientY - buttonCenterY, 2)
+      );
+      
+      if (distance < 150) {
+        moveNoButton();
+      }
+    });
+
+    // Add keyframes
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-15px); }
+        20%, 40%, 60%, 80% { transform: translateX(15px); }
+      }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Initialize
+    initStars();
+    updateTimer();
+    setInterval(updateTimer, 1000);
+    onConfigChange(window.elementSdk?.config || defaultConfig);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cd6d0c6d62893cf',t:'MTc3MTAxMTgxNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
